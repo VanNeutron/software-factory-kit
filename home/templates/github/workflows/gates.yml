@@ -1,0 +1,39 @@
+# Starter CI for a project. Copy it to .github/workflows/gates.yml and change the steps to the real commands.
+# The check of this job is the evidence for a merge: the require-green-ci hook reads it, and the reviewer reads it.
+# Keep the pull request check under 5 minutes. Put slow suites in a second workflow that runs on a schedule.
+name: Gates
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Least privilege. A job that needs more asks for it in its own block.
+permissions:
+  contents: read
+
+concurrency:
+  group: gates-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Pin each action to a full commit SHA, with the version in a comment. Update the SHA on purpose, never by tag.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Node example. For another stack, replace these steps with its setup action (pinned the same way) and commands.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Tests
+        run: npm test
+      - name: Build
+        run: npm run build

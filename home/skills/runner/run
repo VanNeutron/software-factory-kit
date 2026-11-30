@@ -1,0 +1,5 @@
+#!/bin/sh
+# The commands of the backlog runner: start, stop, stop now, status, wait, browser. Run it in the folder of a
+# project. Read README.md beside this file.
+export PATH="/opt/homebrew/opt/node/bin:/opt/homebrew/bin:$HOME/.local/bin:$PATH"
+exec node "$(dirname "$0")/runner.mjs" "$@"

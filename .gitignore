@@ -1,0 +1,14 @@
+.DS_Store
+*.backup.*
+node_modules/
+
+# The facts of your own machines stay out of git. Only the template is in the kit.
+home/hosts/*
+!home/hosts/_template/
+
+# The Claude desktop app writes the skills that it syncs from your claude.ai account here
+# (because ~/.claude/skills links to this folder). They are not part of the kit.
+home/skills/synced/
+
+# Your answers to the install interview. They hold personal facts (no secret). Keep them out of git.
+answers.json
