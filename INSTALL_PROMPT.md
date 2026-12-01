@@ -47,15 +47,11 @@ recommended answer first, and give one line on what each answer means, in produc
 4. Ask these decisions (recommended answer first):
    a. Who merges? "I merge each pull request" (recommended for a product with customers: nothing goes
       live without me) or "Claude merges on a green check" (faster; a bad change can go live at night).
-   b. The escape of the merge hook (--admin and --auto pass the hook). "Remove it" (recommended with
-      NIGHT WORK: no session can merge around a red check) or "Keep it" (I can force a merge myself).
-      Remove = in home/settings.json, write the hook command as
-      REQUIRE_GREEN_CI_ESCAPES=off "$HOME/.claude/hooks/require-green-ci.sh"
-   c. A conflict between my settings and the kit's: "Keep mine, except the kit's hook entries"
+   b. A conflict between my settings and the kit's: "Keep mine, except the kit's hook entries"
       (recommended), "Take the kit's", or "Show me each one".
-   d. Auto permission mode: "Off" (recommended: Claude asks before an action that is not approved)
+   c. Auto permission mode: "Off" (recommended: Claude asks before an action that is not approved)
       or "On" (a classifier approves actions, fewer questions; less strict).
-   e. Parallel sessions of the runner (NIGHT WORK only): recommend 2 for 16 GiB of RAM or less, at most
+   d. Parallel sessions of the runner (NIGHT WORK only): recommend 2 for 16 GiB of RAM or less, at most
       4 above that, and fewer if I do other heavy work on this machine.
 
 5. Ask the facts for each {{FILL: ...}} blank. Find what you can yourself, then ask me to confirm:
@@ -73,7 +69,7 @@ recommended answer first, and give one line on what each answer means, in produc
 
 6. Write the answers to answers.json in this folder (it is in .gitignore). No secret goes in it. Form:
    {"kitVersion":"0.1.0","date":"<today>","bundles":["core","night"],"mergeBy":"owner",
-    "mergeEscapes":"off","settingsConflicts":"keep-mine","autoMode":false,"style":false,"parallel":2,
+    "settingsConflicts":"keep-mine","autoMode":false,"style":false,"parallel":2,
     "model":"opus","projectsDir":"~/Projects","facts":{...the answers of step 5...}}
    "bundles" holds "core", and "night" and "style" if I chose them. install.sh reads it.
 
@@ -82,8 +78,8 @@ recommended answer first, and give one line on what each answer means, in produc
      there; with NIGHT WORK, put the memory numbers and "parallel" in runner.json there too.
      Put the subagent cap in home/settings.json. Remove the "KIT TEMPLATE" comments that you filled.
    - Merge my settings into home/settings.json: my permissions, hooks, env, apiKeyHelper, enabledPlugins
-     and each other key, by decision c. The kit's PreToolUse entry for require-green-ci.sh always stays.
-     Apply decisions b and d, and "outputStyle": "STE100" only if I chose the style.
+     and each other key, by decision b. The kit's PreToolUse entry for require-green-ci.sh always stays.
+     Apply decision c, and "outputStyle": "STE100" only if I chose the style.
    - My own skills, agents, hooks and rules stay in ~/.claude: install.sh links only the kit's items
      beside them. If an item of mine has the same name as an item of the kit, tell me; install.sh moves
      mine to ~/.claude/kit-backup-<timestamp>/, outside the folders that load.

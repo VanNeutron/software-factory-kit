@@ -77,19 +77,16 @@ merge_cmd="$(jq -r '[.hooks.PreToolUse[]?.hooks[]?.command // empty | select(con
 if [ -n "$merge_cmd" ]; then pass "settings.json has the PreToolUse hook require-green-ci.sh"; else fail "settings.json has no PreToolUse hook with require-green-ci.sh"; fi
 grep -q 'block-reviewer-git-writes.sh' "$C/agents/reviewer.md" 2>/dev/null \
   && pass "reviewer.md has the hook block-reviewer-git-writes.sh" || fail "reviewer.md has no hook block-reviewer-git-writes.sh"
-# The escape switch, by the command line of settings.json. With the escapes off, a --admin merge must go on to the
-# check of the pull request; in a folder that is not a repository, gh cannot read it, so the hook warns. A real deny
-# needs gh and a pull request with a red check, so it is not tested here.
+# The hook has no escape: a --admin or --auto merge must go on to the check of the pull request. In a folder that is
+# not a repository, gh cannot read it, so the hook warns. A real deny needs gh and a pull request with a red check,
+# so it is not tested here.
 if [ -n "$merge_cmd" ]; then
   tmp="$(mktemp -d)"
-  out="$(cd "$tmp" && printf '%s' '{"tool_input":{"command":"gh pr merge 1 --admin"}}' | sh -c "$merge_cmd" 2>&1)"
+  for flag in --admin --auto; do
+    out="$(cd "$tmp" && printf '{"tool_input":{"command":"gh pr merge 1 %s"}}' "$flag" | sh -c "$merge_cmd" 2>&1)"
+    if printf '%s' "$out" | grep -q 'require-green-ci'; then pass "$flag does not pass the merge hook"; else fail "$flag passed the merge hook"; fi
+  done
   rm -rf "$tmp"
-  case "$merge_cmd" in
-    *REQUIRE_GREEN_CI_ESCAPES=off*)
-      if printf '%s' "$out" | grep -q 'require-green-ci'; then pass "escapes are off: --admin does not pass the merge hook"; else fail "escapes are off in settings.json, but --admin passed the merge hook"; fi ;;
-    *)
-      if [ -z "$out" ]; then pass "escapes are on: --admin passes the merge hook (as configured)"; else fail "escapes are on, but the merge hook answered: $out"; fi ;;
-  esac
 fi
 out="$(printf '%s' '{"tool_input":{"command":"ls"}}' | "$C/hooks/require-green-ci.sh" 2>&1)"; code=$?
 if [ $code -eq 0 ] && [ -z "$out" ]; then pass "require-green-ci.sh allows a command that is not a merge"; else fail "require-green-ci.sh: exit $code, output: $out"; fi
