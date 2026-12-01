@@ -42,12 +42,11 @@ deny() {
 }
 
 form="Merge with a command of its own: gh pr merge <number> [flags], with no cd, no env prefix and no chain."
-case "$cmd" in
-  *gh*api*pulls*merge*) deny "require-green-ci: a merge through gh api is not checked. ${form}" ;;
-esac
 # Quoted values (a subject, a body) become one word, in one pass from the left.
 # A new line ends a command, as `;` does. Then the spaces are made single.
 flat=$(printf '%s' "$cmd" | tr '\n\t' '; ' | sed -E "s/'[^']*'|\"([^\"\\\\]|\\\\.)*\"/Q/g; s/ +/ /g; s/^[ ;]+//; s/[ ;]+$//")
+printf '%s' "$flat" | grep -Eq '(^|[^[:alnum:]_.-])gh( [^ ;&|]+)* api [^;&|]*pulls/[^ ;&|]*/merge' \
+  && deny "require-green-ci: a merge through gh api is not checked. ${form}"
 n=$(printf '%s' "$flat" | grep -o 'gh pr merge' | wc -l | tr -d ' ')
 # Any other form of a gh merge (`gh -R o/r pr merge`, two merges in one command).
 if printf '%s' "$flat" | grep -Eq '(^|[^[:alnum:]_.-])gh( [^ ;&|]+)* merge([ ;&|)]|$)'; then
