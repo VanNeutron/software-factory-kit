@@ -30,7 +30,7 @@ This is one person's tested setup, not a product. It works for its author every 
 | `runner` skill | Starts one headless Claude Code session for each backlog item, each in its own git worktree, under a memory budget. It can work through a backlog for a night. |
 | `session-start`, `session-end` | Start a session that works through the backlog with the runner, and close a session so that the next one can start from the docs only. |
 | `dev-process` skill | The phases of a project, the documentation set and the stack defaults. |
-| Hooks | `require-green-ci.sh` refuses `gh pr merge` while a check is red or pending. It lets `gh pr merge --admin` and `gh pr merge --auto` pass, unless the hook command in `settings.json` starts with `REQUIRE_GREEN_CI_ESCAPES=off`. `block-reviewer-git-writes.sh` stops the reviewer from a commit, a push or a merge. |
+| Hooks | `require-green-ci.sh` refuses `gh pr merge` while a check is red or pending, also with `--admin` or `--auto`. It has no escape. It also refuses a merge whose checks it cannot read, and a merge command that it cannot parse. `block-reviewer-git-writes.sh` stops the reviewer from a commit, a push or a merge. |
 | Memory rules | `memory-budget.md` and the `machine.md` of each host stop parallel work from a crash of the machine. |
 
 ## Install
@@ -83,7 +83,7 @@ The kit has no `permissions.allow` rules. Add an allow rule only for a command t
 
 - The runner starts headless sessions with `claude -p`. They use your plan usage. One night can use a large part of a weekly limit.
 - The memory guard of the runner measures resident memory every 15 seconds. It does not see compressed memory, and it does not run during a long `git` or `gh` call. Set the ceiling below the real limit of your machine.
-- `require-green-ci.sh` reads checks with `gh`. On a git host that `gh` cannot read, it allows the merge. By default, `--admin` and `--auto` pass it; put `REQUIRE_GREEN_CI_ESCAPES=off` before the hook command in `settings.json` to close both. It is a substitute for branch protection, not a full guard.
+- `require-green-ci.sh` reads checks with `gh`. On a git host that `gh` cannot read, there is no `gh pr merge`, so the hook does not apply. A pull request with no checks at all passes. The hook sees only `gh` commands: a push to the default branch, or a merge in the web page, passes. It is a substitute for branch protection, not a full guard.
 - Some steps use tools of the Claude desktop app: the built-in browser tools in `reviewer.md`, the session tools in `session-end`, Artifacts for procedure pages, and Remote Control for reports on a phone. In the CLI, Claude cannot do a step that needs such a tool. It must skip that step and say so.
 - The skills speak of "the owner". That is you. The rules assume one owner for each project.
 - The reviewer is one pass with one model. It finds a lot, not everything. A Sensitive change still needs your judgement.
